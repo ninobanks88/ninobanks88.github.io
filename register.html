@@ -28,11 +28,25 @@ document.getElementById('go').onclick = async () => {
       scope: 'openid vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds',
       audience: 'https://fleet-api.prd.na.vn.cloud.tesla.com'
     });
-    const t = await fetch('https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-      body
-    });
+    let t;
+    try {
+      t = await fetch('https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body
+      });
+    } catch (e1) {
+      try {
+        t = await fetch('https://auth.tesla.com/oauth2/v3/token', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body
+        });
+      } catch (e2) {
+        out.textContent = 'Token request failed on both endpoints.\nFirst endpoint error: ' + e1.message + '\nSecond endpoint error: ' + e2.message;
+        return;
+      }
+    }
     const tj = await t.json().catch(() => ({}));
     if (!t.ok || !tj.access_token) {
       out.textContent = 'Token step failed. HTTP ' + t.status + ' ' + JSON.stringify(tj);
